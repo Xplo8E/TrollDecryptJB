@@ -564,8 +564,9 @@ int find_off_cryptid(const char *filePath) {
 	NSFileManager *fm = [[NSFileManager alloc] init];
 	NSError *err;
 
+	// Clean up previous decryption attempts to prevent contamination
 	[fm removeItemAtPath:IPAFile error:nil];
-	[fm removeItemAtPath:appCopyDir error:nil];
+	[fm removeItemAtPath:zipDir error:nil];  // Remove entire ipa directory instead of just appCopyDir
 	[fm createDirectoryAtPath:appCopyDir withIntermediateDirectories:true attributes:nil error:nil];
 
 	[fm setDelegate:(id<NSFileManagerDelegate>)self];
@@ -576,7 +577,24 @@ int find_off_cryptid(const char *filePath) {
 	NSLog(@"[trolldecrypt] appCopyDir: %@", appCopyDir);
 	NSLog(@"[trolldecrypt] zipDir: %@", zipDir);
 	
+	// check pid alive
+	if (kill(pid, 0) != 0) {
+		NSLog(@"[trolldecrypt] ERROR: Target process %d is not running. Aborting.", pid);
+		return;
+	} else {
+		NSLog(@"[trolldecrypt] Target process %d is running. Proceeding with file copy.", pid);
+	}
+	// print the copied items
+
 	[fm copyItemAtPath:appDir toPath:appCopyDir error:&err];
+
+	// check pid after copy
+	if (kill(pid, 0) != 0) {
+		NSLog(@"[trolldecrypt] ERROR: Target process %d exited during file copy. Aborting.", pid);
+		return;
+	} else {
+		NSLog(@"[trolldecrypt] Target process %d is still running after file copy. Proceeding with decryption.", pid);
+	}
 	NSLog(@"[trolldecrypt] ======== END OF FILE COPY ========");
     // sleep(1);
     // exit(1);
