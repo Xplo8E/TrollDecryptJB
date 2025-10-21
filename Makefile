@@ -2,7 +2,7 @@ TARGET := iphone:clang:latest:15.0
 INSTALL_TARGET_PROCESSES = SpringBoard appstored installd TrollDecrypt
 ARCHS = arm64 arm64e
 THEOS_PACKAGE_SCHEME = rootless
-THEOS_DEVICE_IP = 192.168.1.32
+THEOS_DEVICE_IP = 192.168.1.11
 
 include $(THEOS)/makefiles/common.mk
 

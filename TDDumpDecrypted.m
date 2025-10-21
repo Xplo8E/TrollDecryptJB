@@ -556,7 +556,7 @@ int find_off_cryptid(const char *filePath) {
 	return [NSString stringWithFormat:@"%@/%@_%@_decrypted.ipa", [self docPath], self.appName, self.appVersion];
 }
 
--(void) createIPAFile:(pid_t)pid {
+-(BOOL) createIPAFile:(pid_t)pid {
 	NSString *IPAFile = [self IPAPath];
 	NSString *appDir  = [self appPath];
 	NSString *appCopyDir = [NSString stringWithFormat:@"%@/ipa/Payload/%s", [self docPath], self->appDirName];
@@ -580,7 +580,7 @@ int find_off_cryptid(const char *filePath) {
 	// check pid alive
 	if (kill(pid, 0) != 0) {
 		NSLog(@"[trolldecrypt] ERROR: Target process %d is not running. Aborting.", pid);
-		return;
+		return NO;
 	} else {
 		NSLog(@"[trolldecrypt] Target process %d is running. Proceeding with file copy.", pid);
 	}
@@ -591,7 +591,7 @@ int find_off_cryptid(const char *filePath) {
 	// check pid after copy
 	if (kill(pid, 0) != 0) {
 		NSLog(@"[trolldecrypt] ERROR: Target process %d exited during file copy. Aborting.", pid);
-		return;
+		return NO;
 	} else {
 		NSLog(@"[trolldecrypt] Target process %d is still running after file copy. Proceeding with decryption.", pid);
 	}
@@ -628,7 +628,7 @@ int find_off_cryptid(const char *filePath) {
 	[fm removeItemAtPath:zipDir error:nil];
 
 	NSLog(@"[trolldecrypt] ======== Wrote %@ ========", [self IPAPath]);
-	return;
+	return YES;
 }
 
 @end
